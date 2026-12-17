@@ -11,19 +11,20 @@ True Ride Share es una web app para que compañeros de un mismo lugar de trabajo
 - **Quien busca:** pone a dónde va (o de dónde sale) y la hora, y ve quién lo deja cerca o lo acerca.
 - **Administrador del lugar:** cualquiera puede crear su lugar de trabajo, elegir cómo se entra y aprobar a quien llega. No necesita tu permiso.
 - **Tú, como dueño de la app:** no apruebas lugares ni personas; solo atiendes reportes graves y mantienes la app.
-- **Fuera del alcance:** cobrar, calificar como taxi, o que la empresa tenga que contratarla.
+- **Fuera del alcance:** cobrar, calificaciones públicas como taxi, chat dentro de la app, o que la empresa tenga que contratarla.
 
 ## Funciones del MVP
 
-El MVP ya soporta varios lugares de trabajo, pero se prueba solo en tu sitio; son siete funciones.
+El MVP ya soporta varios lugares de trabajo, pero se prueba solo en tu sitio; son ocho funciones.
 
 1. **Crear lugar de trabajo:** nombre, ubicación aproximada y cómo se entra; la app genera el código y quien lo crea queda como administrador.
 2. **Registro:** entrar con Google o con un enlace al correo, y unirse a un lugar con su código (y aprobación del administrador) o con un correo del dominio que el lugar permita.
 3. **Perfil:** nombre, foto opcional, turno habitual, WhatsApp (oculto hasta aceptar un ride).
-4. **Ofrecer ruta:** ruta sugerida y ajustable, sentido (voy / salgo), hora, días, lugares y el tiempo máximo que acepta esperar.
-5. **Buscar ride:** marcar destino u origen, hora, margen de hora y cuánto caminar; ver la lista ordenada y el mapa.
-6. **Pedir y aceptar lugar:** el pasajero pide para una o varias fechas (para repetirlo); el conductor acepta o rechaza; los lugares se descuentan.
-7. **Contacto y cancelación:** al aceptar, los dos ven el WhatsApp del otro; cualquiera puede cancelar con aviso.
+4. **Ofrecer ruta:** marca su destino (una zona) y la ruta se genera sola; la puede cambiar con puntos de "paso por" o dibujarla a mano. Pone sentido (voy / salgo), hora de salida, días, lugares, tiempo máximo de espera y de 1 a 5 puntos de encuentro con nombre (ej. "Puerta del edificio", "Salida norte"). Máximo 5 rutas guardadas por persona.
+5. **Buscar ride:** marca su destino (o uno guardado), elige si su tramo es en coche o caminando, hora, margen y cuánto caminar. La app genera su ruta, la compara con la de cada conductor y propone dónde bajarse; ve la lista ordenada por cuánto lo acerca.
+6. **Pedir y aceptar lugar:** el pasajero puede mover el punto de bajada (ej. a una parada de camión), elige punto de encuentro, escribe un mensaje corto y pide para una o varias fechas; el conductor ve todo eso antes de aceptar o rechazar.
+7. **Contacto y cancelación:** al aceptar, cada quien tiene un botón "Abrir WhatsApp" que abre la conversación con el otro (sin chat dentro de la app). Cualquiera puede cancelar.
+8. **Calificación privada:** después del viaje, cada uno califica al otro (1 a 5 y comentario). Solo lo ve el administrador del lugar, que puede suspender a quien dé problemas.
 
 ## Flujo principal
 
@@ -32,39 +33,49 @@ Un ride pasa por cinco pasos, del registro al viaje; el contacto solo se compart
 1. Alguien crea su lugar de trabajo en la app y comparte el código con sus compañeros (en el piloto, tú con tu sitio).
 2. Cada compañero entra con Google o su correo y se une con el código o con su correo del trabajo; el administrador aprueba si hace falta.
 3. Quien maneja publica su ruta (hora, días, lugares). Quien busca marca su punto y hora, y ve las coincidencias.
-4. El pasajero pide lugar para un día; el conductor acepta. Ambos ven el WhatsApp del otro y el punto de subida o bajada.
-5. Después del viaje, cualquiera puede reportar o bloquear a la otra persona.
+4. El pasajero pide lugar con su punto de bajada, punto de encuentro y un mensaje corto; el conductor lo revisa y acepta. Desde ahí los dos pueden abrir la conversación de WhatsApp.
+5. Después del viaje, los dos califican en privado; cualquiera puede reportar o bloquear a la otra persona.
 
 Estados de una solicitud: pendiente → aceptada o rechazada → cancelada o completada.
 
 ## Cómo se emparejan las rutas
 
-Como una punta del viaje siempre es el sitio, solo se compara la otra punta contra la ruta de quien maneja, igual que en el prototipo Rides del sitio.
+Una punta del viaje siempre es el sitio, así que se comparan dos líneas que salen del mismo lugar: la del conductor y la del pasajero.
 
 1. **Filtro:** mismo sitio, mismo sentido (voy / salgo) y mismo día; la hora del pasajero, con su margen (±15, 30 o 60 min), tiene que caer entre la hora del conductor y esa hora más el tiempo máximo que el conductor acepta esperar.
-2. **Distancia:** para cada ruta, el punto del camino más cercano al punto del pasajero (PostGIS `ST_Distance` y `ST_ClosestPoint` sobre la línea).
-3. **"Te deja cerca":** esa distancia es menor o igual a lo que el pasajero acepta caminar (0.5 a 3 km).
-4. **"Te acerca":** la distancia es mayor, pero el ride le ahorra al menos la mitad del camino desde el sitio.
-5. **Orden:** primero "te deja cerca", de menor a mayor distancia; luego "te acerca".
-6. **Lugares:** se ocultan rutas sin lugares libres para esa fecha.
+2. **Ruta del pasajero:** la app genera su camino del sitio a su destino (en coche o caminando; el servicio gratis no tiene transporte público). Se guarda en su navegador para no pedirla otra vez.
+3. **Dónde se separan:** se recorre la ruta del pasajero desde el sitio, cada ~50 m, y se busca el primer punto que queda a más de 200 m de la ruta del conductor (tolerancia configurable, 25 a 1000 m). Ese es el punto de bajada propuesto. Lo que hay antes es el tramo compartido.
+4. **Destino a pie de la ruta:** si el destino queda más cerca de la ruta del conductor que el punto donde se separan, se propone el punto de la ruta más cercano al destino.
+5. **"Te deja cerca" / "Te acerca":** "cerca" si lo que falta desde el punto de bajada cabe en lo que acepta caminar (0.5 a 3 km); "te acerca" si le ahorra al menos la mitad del camino. Si no, no sale.
+6. **Orden:** primero "te deja cerca", luego "te acerca", de lo que menos le falta a lo que más.
+7. **Lugares:** se ocultan rutas sin lugares libres para esa fecha.
+8. **Sin llave del servicio de rutas:** se dibuja a mano, y si el pasajero no tiene ruta se usa el punto de la ruta más cercano a su destino.
 
-Las rutas se guardan como líneas aproximadas: el conductor las dibuja o la app las sugiere con un servicio de rutas gratis, y nunca se guarda el domicilio exacto como punto.
+El pasajero puede mover el punto de bajada (hasta 1.5 km de la ruta), por ejemplo a una parada de camión que le sirva para el resto del tramo.
+
+### Cuánto pesa una ruta
+
+- Cada ruta se reduce a 80 puntos como máximo: ~1 a 1.5 KB en la base de datos.
+- Máximo 5 rutas por conductor (la base lo impide si intenta guardar una sexta).
+- En el navegador se guardan hasta 20 rutas generadas (~25 a 30 KB) y 5 destinos. Se usa el almacenamiento local, no cookies: las cookies tienen tope de 4 KB y viajan en cada petición.
+- La línea completa del conductor no la ve nadie más: la comparación se hace en el servidor y al pasajero solo le llega el punto de bajada y las distancias.
 
 ## Modelo de datos
 
-Seis tablas en Postgres con PostGIS; cada fila lleva `workplace_id` para que las reglas de acceso separen un lugar de trabajo de otro.
+Ocho tablas en Postgres con PostGIS; cada fila lleva `workplace_id` para que las reglas de acceso separen un lugar de trabajo de otro.
 
 | Tabla | Campos principales | Para qué |
 | --- | --- | --- |
 | workplaces | id, nombre, ubicación (punto), código, modo de acceso (código + aprobación / dominio de correo), dominio permitido, creado\_por | Cada lugar de trabajo |
-| workplace\_members | workplace\_id, user\_id, rol (admin / miembro), estado (pendiente / aprobado), invitado\_por | Quién entra a cada lugar |
+| workplace\_members | workplace\_id, user\_id, rol (admin / miembro), estado (pendiente / aprobado), suspendido\_desde, invitado\_por | Quién entra a cada lugar |
 | profiles | id (usuario), nombre, foto, turno | Datos de cada persona |
 | profile\_contacts | user\_id, whatsapp | WhatsApp aparte; solo su dueño lo lee directo |
-| routes | id, workplace\_id, driver\_id, sentido, hora, días, lugares, espera máxima (min), línea (LineString), zona, activa | Rutas ofrecidas |
-| ride\_requests | id, route\_id, rider\_id, fecha, zona aproximada, estado | Solicitudes de lugar; se borran solas al pasar un tiempo |
+| routes | id, workplace\_id, driver\_id, sentido, hora, días, lugares, espera máxima (min), línea (LineString, oculta a los demás), zona, puntos de encuentro, activa | Rutas ofrecidas (máx. 5 por persona) |
+| ride\_requests | id, route\_id, rider\_id, fecha, zona aproximada, punto de bajada, punto de encuentro, mensaje (280), estado | Solicitudes de lugar; se borran solas al pasar un tiempo |
 | reports | id, workplace\_id, reporter\_id, reported\_id, motivo, bloqueo (sí/no) | Reportes y bloqueos |
+| ride\_feedback | request\_id, autor, sobre quién, calificación 1 a 5, comentario | Calificación privada; solo la ve su autor y el administrador |
 
-El WhatsApp se entrega por una función del servidor solo si existe una solicitud aceptada entre las dos personas.
+El WhatsApp se entrega por una función del servidor solo si existe una solicitud aceptada entre las dos personas, y la app lo usa para abrir la conversación (enlace wa.me), sin mostrarlo en pantalla.
 
 ## Tecnología y costos
 
@@ -75,7 +86,7 @@ Todo corre en servicios con plan gratis, así que no hace falta dejar tu computa
 | Frontend | Vite + React + TypeScript, como PWA que se abre en el celular | Gratis |
 | Mapa | Leaflet con mapas de OpenStreetMap | Gratis |
 | Base de datos y registro | Supabase (Postgres + PostGIS + Auth con Google o enlace por correo) | Plan gratis |
-| Sugerir ruta | OpenRouteService con llave gratis, o dibujarla a mano | Plan gratis |
+| Generar rutas | OpenRouteService con llave gratis (detrás de una interfaz, se puede cambiar), o dibujarla a mano | Plan gratis |
 | Alojamiento | Cloudflare Pages o Vercel, desplegado desde GitHub | Gratis |
 | Código | Repositorio en GitHub | Gratis |
 | Dominio propio | Opcional, después | Unos cientos de pesos al año |
@@ -92,6 +103,7 @@ La regla base: nadie ve tu domicilio ni tu teléfono hasta que los dos aceptan e
 - **Ubicación aproximada:** las rutas y puntos se muestran por zona; el punto exacto lo acuerdan por WhatsApp, de preferencia en un lugar público.
 - **Contacto protegido:** el WhatsApp sale solo por solicitud aceptada, con reglas de acceso por fila (RLS) en Supabase.
 - **Reportar y bloquear:** un bloqueo oculta a las dos personas entre sí; los reportes llegan al administrador del lugar, y solo los graves a ti.
+- **Calificación privada y suspensión:** las calificaciones no son públicas; el administrador ve el promedio, las bajas y los reportes de cada miembro, y puede suspenderlo (sus rutas dejan de verse y no puede buscar ni pedir) o reactivarlo.
 - **Sin dinero:** la app no cobra ni maneja pagos; cualquier cooperación es acuerdo entre ellos.
 - **Borrar cuenta:** cada quien puede borrar sus datos.
 - **Aviso de privacidad y términos de uso:** como tú operas la versión en línea y guardas los datos, son necesarios antes de abrirla a otros lugares; no es asesoría legal.

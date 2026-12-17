@@ -7,10 +7,11 @@ El plan está en [`docs/plan.md`](docs/plan.md).
 
 - Entrar con Google o con un enlace al correo (sin contraseñas).
 - Crear un lugar de trabajo o unirse con su código; el administrador aprueba, o entran directo los correos de un dominio.
-- Ofrecer una ruta dibujada en el mapa (o sugerida con OpenRouteService), con hora, días, lugares y espera máxima.
-- Buscar ride: marcar tu zona, hora y margen; ver quién "te deja cerca" o "te acerca".
-- Pedir lugar para una o varias fechas; el conductor acepta o rechaza; cualquiera cancela.
-- El WhatsApp solo se ve con una solicitud aceptada. Reportar, bloquear y borrar cuenta.
+- Ofrecer ruta: marcas tu destino y la ruta se genera (OpenRouteService); la cambias con "paso por" o a mano. Hora, días, lugares, espera máxima y puntos de encuentro. Máximo 5 rutas por persona.
+- Buscar ride: la app genera tu ruta, la compara con la de cada conductor y propone dónde bajarte; puedes moverlo (ej. a una parada).
+- Pedir lugar para una o varias fechas, con punto de encuentro y mensaje corto; el conductor acepta o rechaza; cualquiera cancela.
+- Al aceptar, botón "Abrir WhatsApp" (sin chat dentro de la app). Calificación privada después del viaje; el administrador la ve y puede suspender.
+- Reportar, bloquear y borrar cuenta. Sin llave de rutas, todo se dibuja a mano.
 
 ## Correr en tu computadora
 

@@ -6,7 +6,7 @@ Web app (PWA) para que compañeros de un mismo lugar de trabajo compartan ride a
 - Frontend: Vite + React + TypeScript, como PWA.
 - Mapa: Leaflet con mapas de OpenStreetMap.
 - Datos y registro: Supabase (Postgres + PostGIS + Auth con Google o enlace por correo). Sin contraseñas propias.
-- Rutas sugeridas: servicio gratis (p. ej. OpenRouteService u OSRM); el conductor ajusta la ruta arrastrando puntos.
+- Rutas generadas: interfaz `RoutingProvider` en `src/lib/routing.ts` (hoy OpenRouteService, llave en `VITE_ORS_API_KEY`), con caché LRU en localStorage. Sin llave, se dibujan a mano.
 - Alojamiento: Cloudflare Pages o Vercel, desplegado desde GitHub.
 
 ## Reglas que no se rompen
@@ -24,7 +24,7 @@ Web app (PWA) para que compañeros de un mismo lugar de trabajo compartan ride a
 - `npm run test:db`: migraciones + pruebas SQL en Postgres con PostGIS (`DATABASE_URL`).
 
 ## Estructura
-- `supabase/migrations/`: esquema, reglas RLS y funciones (`match_routes`, `request_ride`, `respond_request`, `cancel_request`, `get_contact`, `my_*`). Toda escritura de solicitudes pasa por funciones.
+- `supabase/migrations/`: esquema, reglas RLS y funciones (`match_routes` con `route_overlap`, `request_ride`, `respond_request`, `cancel_request`, `get_contact`, `leave_feedback`, `suspend_member`, `member_feedback*`, `my_*`). Toda escritura de solicitudes pasa por funciones.
 - `supabase/tests/`: `00_supabase_stub.sql` imita roles y `auth.uid()`; `10_*.sql` y `20_*.sql` son las pruebas.
 - `src/lib/`: cliente de Supabase, llamadas (`api.ts`), utilidades (`format.ts`), rutas sugeridas (`routing.ts`).
 - `src/pages/`: pantallas (Login, Lugares, Perfil, Ofrecer, Buscar, Solicitudes).
