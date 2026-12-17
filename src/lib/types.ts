@@ -12,9 +12,16 @@ export interface Workplace {
   lat: number;
   role: 'admin' | 'member';
   status: MemberStatus;
+  suspended: boolean;
   access_mode: AccessMode;
   allowed_domain: string | null;
   join_code: string | null;
+}
+
+export interface MeetingPoint {
+  label: string;
+  lng: number;
+  lat: number;
 }
 
 export interface MyRoute {
@@ -26,6 +33,7 @@ export interface MyRoute {
   max_wait_min: number;
   zone_label: string;
   active: boolean;
+  meeting_points: MeetingPoint[];
   path_geojson: { type: 'LineString'; coordinates: LngLat[] };
 }
 
@@ -36,11 +44,17 @@ export interface RouteMatch {
   depart_time: string;
   max_wait_min: number;
   zone_label: string;
+  meeting_points: MeetingPoint[];
   seats_left: number;
+  /** Del punto de bajada a tu destino. */
   distance_m: number;
+  /** Tramo que comparten las dos rutas (0 si no mandaste tu ruta). */
+  shared_m: number;
+  /** Lo que te falta desde donde te bajas. */
+  remaining_m: number;
   match_kind: MatchKind;
-  closest_lng: number;
-  closest_lat: number;
+  dropoff_lng: number;
+  dropoff_lat: number;
 }
 
 export interface MyRequest {
@@ -57,10 +71,26 @@ export interface MyRequest {
   rider_zone: string;
   other_user_id: string;
   other_name: string | null;
+  meeting_label: string | null;
+  message: string | null;
+  dropoff_lng: number | null;
+  dropoff_lat: number | null;
+  i_rated: boolean;
 }
 
 export interface Profile {
   id: string;
   display_name: string;
   usual_shift: string | null;
+}
+
+export interface MemberFeedback {
+  user_id: string;
+  display_name: string;
+  role: 'admin' | 'member';
+  suspended: boolean;
+  ratings: number;
+  avg_rating: number | null;
+  low_ratings: number;
+  reports: number;
 }

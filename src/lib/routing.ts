@@ -1,28 +1,65 @@
+import { LruStore } from './storage';
 import type { LngLat } from './types';
 
-const ORS_KEY = import.meta.env.VITE_ORS_API_KEY as string | undefined;
+/** Cómo se mueve la persona en el tramo que calculamos. El servicio gratis no trae transporte público. */
+export type TravelMode = 'car' | 'walk';
 
-/** true si hay llave de OpenRouteService para sugerir rutas; si no, se dibujan a mano. */
-export const canSuggestRoutes = Boolean(ORS_KEY);
+/** Cualquier servicio de rutas. Hoy OpenRouteService; se puede cambiar sin tocar las páginas. */
+export interface RoutingProvider {
+  route(points: LngLat[], mode: TravelMode): Promise<LngLat[]>;
+}
 
 /** Reduce una línea a lo más `max` puntos (conserva el primero y el último). */
-export function thinLine(points: LngLat[], max = 30): LngLat[] {
+export function thinLine(points: LngLat[], max = 80): LngLat[] {
   if (points.length <= max) return points;
   const step = (points.length - 1) / (max - 1);
   return Array.from({ length: max }, (_, i) => points[Math.round(i * step)]);
 }
 
-/** Pide a OpenRouteService una ruta en coche entre dos puntos. */
-export async function suggestRoute(from: LngLat, to: LngLat, fetchFn: typeof fetch = fetch): Promise<LngLat[]> {
-  if (!ORS_KEY) throw new Error('Falta la llave de OpenRouteService');
-  const url = new URL('https://api.openrouteservice.org/v2/directions/driving-car');
-  url.searchParams.set('api_key', ORS_KEY);
-  url.searchParams.set('start', from.join(','));
-  url.searchParams.set('end', to.join(','));
-  const res = await fetchFn(url);
-  if (!res.ok) throw new Error(`No se pudo sugerir la ruta (${res.status})`);
-  const data = (await res.json()) as { features?: { geometry: { coordinates: LngLat[] } }[] };
-  const coords = data.features?.[0]?.geometry.coordinates;
-  if (!coords?.length) throw new Error('El servicio no encontró ruta');
-  return thinLine(coords);
+const round = (n: number) => Math.round(n * 1e4) / 1e4;
+
+/** Llave de caché: puntos redondeados a ~10 m más el modo. */
+export function cacheKey(points: LngLat[], mode: TravelMode): string {
+  return `${mode}:${points.map(([a, b]) => `${round(a)},${round(b)}`).join(';')}`;
 }
+
+export class OpenRouteService implements RoutingProvider {
+  constructor(private apiKey: string, private fetchFn: typeof fetch = (...a) => fetch(...a)) {}
+
+  async route(points: LngLat[], mode: TravelMode): Promise<LngLat[]> {
+    const profile = mode === 'walk' ? 'foot-walking' : 'driving-car';
+    const res = await this.fetchFn(`https://api.openrouteservice.org/v2/directions/${profile}/geojson`, {
+      method: 'POST',
+      headers: { Authorization: this.apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ coordinates: points }),
+    });
+    if (!res.ok) throw new Error(`No se pudo generar la ruta (${res.status})`);
+    const data = (await res.json()) as { features?: { geometry: { coordinates: LngLat[] } }[] };
+    const coords = data.features?.[0]?.geometry.coordinates;
+    if (!coords?.length) throw new Error('El servicio no encontró ruta');
+    return coords;
+  }
+}
+
+/**
+ * Envuelve un servicio con caché en el navegador (20 rutas, ~25 KB),
+ * para no pedir la misma ruta dos veces.
+ */
+export class CachedRouting implements RoutingProvider {
+  constructor(private inner: RoutingProvider, private cache = new LruStore<LngLat[]>('trs.routes', 20)) {}
+
+  async route(points: LngLat[], mode: TravelMode): Promise<LngLat[]> {
+    const key = cacheKey(points, mode);
+    const hit = this.cache.get(key);
+    if (hit) return hit;
+    const line = thinLine(await this.inner.route(points, mode));
+    this.cache.set(key, line);
+    return line;
+  }
+}
+
+const ORS_KEY = import.meta.env.VITE_ORS_API_KEY as string | undefined;
+
+/** null si no hay llave: entonces la ruta se dibuja a mano en el mapa. */
+export const routing: RoutingProvider | null = ORS_KEY ? new CachedRouting(new OpenRouteService(ORS_KEY)) : null;
+export const canSuggestRoutes = routing !== null;

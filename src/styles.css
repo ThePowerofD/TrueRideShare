@@ -23,7 +23,7 @@ h2 { font-size: 1.1rem; margin-top: 1.5rem; }
 label { display: flex; flex-direction: column; gap: .25rem; font-size: .9rem; }
 label.inline { flex-direction: row; align-items: center; gap: .35rem; }
 fieldset { border: none; padding: 0; margin: 0; }
-input, select { font: inherit; padding: .55rem; border: 1px solid #cbd5e1; border-radius: 8px; }
+input, select, textarea { font: inherit; padding: .55rem; border: 1px solid #cbd5e1; border-radius: 8px; }
 button { font: inherit; padding: .55rem .9rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; }
 button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 button.danger { color: #b91c1c; border-color: #fecaca; }
@@ -41,3 +41,4 @@ button:disabled { opacity: .5; }
 .badge.closer { background: #fef3c7; color: #92400e; }
 .map { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
 hr { border: none; border-top: 1px solid var(--line); margin: 1.25rem 0; }
+.feedback { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .4rem; }

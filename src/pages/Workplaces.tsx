@@ -1,8 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import MapView from '../components/MapView';
-import { createWorkplace, joinWorkplace, pendingMembers, regenerateCode, reviewMember } from '../lib/api';
+import {
+  createWorkplace, joinWorkplace, memberFeedback, memberFeedbackSummary, pendingMembers, regenerateCode, reviewMember, suspendMember,
+} from '../lib/api';
 import { useSession } from '../lib/session';
-import type { AccessMode, LngLat, Workplace } from '../lib/types';
+import type { AccessMode, LngLat, MemberFeedback, Workplace } from '../lib/types';
 
 const DEFAULT_CENTER: LngLat = [-99.1332, 19.4326];
 
@@ -71,6 +73,61 @@ function CreateForm({ onDone }: { onDone: () => void }) {
   );
 }
 
+/** Calificaciones privadas y reportes. Solo el administrador las ve; puede suspender a alguien. */
+function MembersPanel({ wp }: { wp: Workplace }) {
+  const [rows, setRows] = useState<MemberFeedback[]>([]);
+  const [open, setOpen] = useState<string | null>(null);
+  const [comments, setComments] = useState<{ rating: number; comment: string | null; created_at: string }[]>([]);
+  const [error, setError] = useState('');
+  const load = () => memberFeedbackSummary(wp.id).then(setRows).catch((e) => setError(e.message));
+  useEffect(() => { load(); }, [wp.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const toggle = async (userId: string) => {
+    if (open === userId) return setOpen(null);
+    setComments(await memberFeedback(wp.id, userId));
+    setOpen(userId);
+  };
+  const suspend = async (m: MemberFeedback) => {
+    const text = m.suspended ? `¿Reactivar a ${m.display_name}?` : `¿Suspender a ${m.display_name}? Sus rutas dejan de verse y no podrá buscar ni pedir.`;
+    if (!confirm(text)) return;
+    await suspendMember(wp.id, m.user_id, !m.suspended).catch((e) => setError(e.message));
+    load();
+  };
+
+  return (
+    <>
+      <h4>Miembros y calificaciones</h4>
+      {error && <p className="error">{error}</p>}
+      <ul className="list">
+        {rows.map((m) => (
+          <li key={m.user_id}>
+            <span>
+              {m.display_name || 'Sin nombre'} {m.suspended && <em>(suspendido)</em>}
+              <br />
+              {m.ratings > 0 ? <>{Number(m.avg_rating).toFixed(1)} ★ de {m.ratings}</> : 'Sin calificaciones'}
+              {m.low_ratings > 0 && <> · {m.low_ratings} baja(s)</>}
+              {m.reports > 0 && <> · {m.reports} reporte(s)</>}
+              {open === m.user_id && (
+                <ul>
+                  {comments.length === 0 ? <li>Sin comentarios</li> : comments.map((c, i) => (
+                    <li key={i}>{'★'.repeat(c.rating)} {c.comment ?? ''}</li>
+                  ))}
+                </ul>
+              )}
+            </span>
+            <span>
+              {m.ratings > 0 && <button onClick={() => toggle(m.user_id)}>{open === m.user_id ? 'Ocultar' : 'Comentarios'}</button>}
+              {m.role !== 'admin' && (
+                <button className={m.suspended ? '' : 'danger'} onClick={() => suspend(m)}>{m.suspended ? 'Reactivar' : 'Suspender'}</button>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 function AdminPanel({ wp, onChange }: { wp: Workplace; onChange: () => void }) {
   const [pending, setPending] = useState<{ user_id: string; display_name: string }[]>([]);
   const load = () => pendingMembers(wp.id).then(setPending).catch(console.error);
@@ -104,6 +161,7 @@ function AdminPanel({ wp, onChange }: { wp: Workplace; onChange: () => void }) {
           ))}
         </ul>
       )}
+      <MembersPanel wp={wp} />
     </div>
   );
 }
@@ -117,7 +175,7 @@ export default function Workplaces() {
         <ul className="list">
           {workplaces.map((w) => (
             <li key={w.id}>
-              <span>{w.name} {w.status === 'pending' && <em>(esperando aprobación)</em>}</span>
+              <span>{w.name} {w.status === 'pending' && <em>(esperando aprobación)</em>}{w.suspended && <em>(suspendido por el administrador)</em>}</span>
               {w.status === 'approved' && (
                 current?.id === w.id ? <strong>Actual</strong> : <button onClick={() => setCurrentId(w.id)}>Usar</button>
               )}

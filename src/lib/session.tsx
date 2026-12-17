@@ -45,7 +45,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setCurrentIdState(id);
   };
 
-  const approved = workplaces.filter((w) => w.status === 'approved');
+  const approved = workplaces.filter((w) => w.status === 'approved' && !w.suspended);
   const current = approved.find((w) => w.id === currentId) ?? approved[0] ?? null;
 
   return (
