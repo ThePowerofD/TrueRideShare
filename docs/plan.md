@@ -58,7 +58,8 @@ Seis tablas en Postgres con PostGIS; cada fila lleva `workplace_id` para que las
 | --- | --- | --- |
 | workplaces | id, nombre, ubicación (punto), código, modo de acceso (código + aprobación / dominio de correo), dominio permitido, creado\_por | Cada lugar de trabajo |
 | workplace\_members | workplace\_id, user\_id, rol (admin / miembro), estado (pendiente / aprobado), invitado\_por | Quién entra a cada lugar |
-| profiles | id (usuario), nombre, foto, turno, whatsapp | Datos de cada persona |
+| profiles | id (usuario), nombre, foto, turno | Datos de cada persona |
+| profile\_contacts | user\_id, whatsapp | WhatsApp aparte; solo su dueño lo lee directo |
 | routes | id, workplace\_id, driver\_id, sentido, hora, días, lugares, espera máxima (min), línea (LineString), zona, activa | Rutas ofrecidas |
 | ride\_requests | id, route\_id, rider\_id, fecha, zona aproximada, estado | Solicitudes de lugar; se borran solas al pasar un tiempo |
 | reports | id, workplace\_id, reporter\_id, reported\_id, motivo, bloqueo (sí/no) | Reportes y bloqueos |

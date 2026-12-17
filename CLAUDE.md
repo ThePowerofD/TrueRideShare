@@ -16,6 +16,22 @@ Web app (PWA) para que compañeros de un mismo lugar de trabajo compartan ride a
 - La app no usa nombres ni logos de empresas.
 - No hay pagos ni cobros dentro de la app.
 
+## Comandos
+- `npm install`, luego `cp .env.example .env.local` y llenar Supabase.
+- `npm run dev`: servidor local (Vite).
+- `npm test`: pruebas de la app (Vitest + Testing Library).
+- `npm run typecheck` / `npm run build`: revisar tipos y compilar a `dist/`.
+- `npm run test:db`: migraciones + pruebas SQL en Postgres con PostGIS (`DATABASE_URL`).
+
+## Estructura
+- `supabase/migrations/`: esquema, reglas RLS y funciones (`match_routes`, `request_ride`, `respond_request`, `cancel_request`, `get_contact`, `my_*`). Toda escritura de solicitudes pasa por funciones.
+- `supabase/tests/`: `00_supabase_stub.sql` imita roles y `auth.uid()`; `10_*.sql` y `20_*.sql` son las pruebas.
+- `src/lib/`: cliente de Supabase, llamadas (`api.ts`), utilidades (`format.ts`), rutas sugeridas (`routing.ts`).
+- `src/pages/`: pantallas (Login, Lugares, Perfil, Ofrecer, Buscar, Solicitudes).
+- Coordenadas en la app siempre como `[lng, lat]`, igual que PostGIS.
+- El WhatsApp vive en `profile_contacts` (solo su dueño lo lee); a los demás les llega por `get_contact()`.
+- El repositorio es público: nada de llaves, nombres de empresas ni ubicaciones reales en código, pruebas o commits.
+
 ## Emparejamiento
 - Filtro: mismo lugar, mismo sentido (voy / salgo), mismo día; la hora del pasajero (± su margen de 15, 30 o 60 min) cae entre la hora del conductor y esa hora más su espera máxima.
 - "Te deja cerca": distancia del punto del pasajero a la línea de la ruta ≤ lo que acepta caminar (0.5 a 3 km), con `ST_Distance` / `ST_ClosestPoint`.
