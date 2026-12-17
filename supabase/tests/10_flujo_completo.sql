@@ -151,9 +151,9 @@ begin
   select count(*) into n from public.match_routes(wp, 'from_work', tests.monday(0) + 5, '18:10', 15, -99.1050, 19.4360, 1000);
   assert n = 0, 'el sábado la ruta no sale';
 
-  -- Privacidad: el punto más cercano se redondea por zona.
+  -- Sin ruta del pasajero, el punto de bajada es el más cercano de la ruta a su destino.
   select * into m from public.match_routes(wp, 'from_work', tests.monday(0), '18:10', 15, -99.1050, 19.4360, 1000);
-  assert abs(m.closest_lat * 200 - round(m.closest_lat * 200)) < 1e-9, 'el punto va redondeado a la rejilla';
+  assert round(m.dropoff_lat::numeric, 3) = 19.432, 'baja sobre la ruta, frente a su destino';
 
   -- Contacto: nada antes de una solicitud aceptada; tampoco leyendo la tabla directo.
   assert public.get_contact(tests.uid('ana')) is null, 'sin solicitud aceptada no hay WhatsApp';
