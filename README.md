@@ -42,6 +42,30 @@ En Cloudflare Pages o Vercel, conecta este repositorio con:
 - Carpeta de salida: `dist`
 - Variables de entorno: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` y, opcional, `VITE_ORS_API_KEY`.
 
+## Cuentas de prueba
+
+Para probar sin correos reales, `npm run seed:test` crea 7 cuentas ficticias (`@example.com`) y un lugar "Oficina Demo" con rutas, puntos de encuentro y solicitudes en varios estados.
+
+1. Usa de preferencia un proyecto de Supabase **solo para pruebas** (el plan gratis permite dos) con las 3 migraciones corridas.
+2. Copia `.env.seed.example` a `.env.seed` y llena `SUPABASE_SERVICE_ROLE_KEY` (Project Settings > API) y `SEED_PASSWORD` (inventada, 12+ caracteres). `.env.seed` no se sube al repo.
+3. Con `.env.local` apuntando a ese proyecto, corre `npm run seed:test`. Para ver qué hará sin conectarse: `npm run seed:test -- --dry-run`.
+4. Corre `npm run dev` y entra con **Entrar con contraseña (solo pruebas)**, con cualquiera de las cuentas y tu `SEED_PASSWORD`. Ese formulario solo aparece en `npm run dev`, no en la versión publicada.
+
+| Cuenta | Para probar |
+| --- | --- |
+| admin@example.com | Administrador: aprobar a Fer, ver calificaciones, suspender o reactivar |
+| conductor1@example.com | Ruta saliendo 18:00 L-V; un ride aceptado, una solicitud pendiente, un viaje pasado calificado |
+| conductor2@example.com | Ruta llegando 07:30 L-S y saliendo 15:00; una rechazada y una cancelada |
+| pasajero1@example.com | Ride aceptado ("Abrir WhatsApp"), uno cancelado, un viaje pasado calificado |
+| pasajero2@example.com | Solicitud pendiente con mensaje y punto de bajada movido; una rechazada |
+| pendiente@example.com | Esperando aprobación |
+| suspendido@example.com | Suspendido: no ve rutas ni puede buscar |
+
+- `npm run seed:test -- --reset` las borra (con todo lo que crearon) y las crea de nuevo; `-- --delete` solo las borra.
+- El lugar queda en un punto genérico; si quieres probar cerca de tu zona, pon `SEED_SITE_LNG` y `SEED_SITE_LAT` en `.env.seed`.
+- Los WhatsApp de prueba son números inválidos (`0000000000`…), así que el botón no le escribe a nadie.
+- Si usas el mismo proyecto que la gente real, corre `-- --delete` antes de invitarla: las cuentas con contraseña conocida no deben quedarse ahí.
+
 ## Pruebas
 
 - `npm test`: pruebas de la app (Vitest).

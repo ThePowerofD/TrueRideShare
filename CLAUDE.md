@@ -21,6 +21,7 @@ Web app (PWA) para que compañeros de un mismo lugar de trabajo compartan ride a
 - `npm run dev`: servidor local (Vite).
 - `npm test`: pruebas de la app (Vitest + Testing Library).
 - `npm run typecheck` / `npm run build`: revisar tipos y compilar a `dist/`.
+- `npm run seed:test`: cuentas y datos ficticios en un Supabase de pruebas (`scripts/`, variables en `.env.seed`). El login con contraseña solo existe en `npm run dev`.
 - `npm run test:db`: migraciones + pruebas SQL en Postgres con PostGIS (`DATABASE_URL`).
 
 ## Estructura

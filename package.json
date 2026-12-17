@@ -11,7 +11,8 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:db": "bash supabase/tests/run.sh"
+    "test:db": "bash supabase/tests/run.sh",
+    "seed:test": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.seed scripts/seed-test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
