@@ -24,7 +24,7 @@ npm run dev
 ## Conectar Supabase (una vez)
 
 1. Crea un proyecto en [supabase.com](https://supabase.com) (plan gratis).
-2. En **SQL Editor**, corre en orden los archivos de `supabase/migrations/`
+2. En **SQL Editor**, corre en orden los archivos de `supabase/migrations/` (son 4)
    (o con la CLI: `supabase link` y `supabase db push`).
 3. En **Authentication > Providers**: deja activo **Email** y, si quieres, activa **Google**
    (pide un Client ID y Secret de Google Cloud).
@@ -46,7 +46,7 @@ En Cloudflare Pages o Vercel, conecta este repositorio con:
 
 Para probar sin correos reales, `npm run seed:test` crea 7 cuentas ficticias (`@example.com`) y un lugar "Oficina Demo" con rutas, puntos de encuentro y solicitudes en varios estados.
 
-1. Usa de preferencia un proyecto de Supabase **solo para pruebas** (el plan gratis permite dos) con las 3 migraciones corridas.
+1. Usa de preferencia un proyecto de Supabase **solo para pruebas** (el plan gratis permite dos) con todas las migraciones corridas.
 2. Copia `.env.seed.example` a `.env.seed` y llena `SUPABASE_SERVICE_ROLE_KEY` (Project Settings > API) y `SEED_PASSWORD` (inventada, 12+ caracteres). `.env.seed` no se sube al repo.
 3. Con `.env.local` apuntando a ese proyecto, corre `npm run seed:test`. Para ver qué hará sin conectarse: `npm run seed:test -- --dry-run`.
 4. Corre `npm run dev` y entra con **Entrar con contraseña (solo pruebas)**, con cualquiera de las cuentas y tu `SEED_PASSWORD`. Ese formulario solo aparece en `npm run dev`, no en la versión publicada.

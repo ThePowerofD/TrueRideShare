@@ -19,7 +19,7 @@ export default function Offer() {
   const [direction, setDirection] = useState<Direction>('from_work');
   const [time, setTime] = useState('18:00');
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
-  const [seats, setSeats] = useState(3);
+  const [seats, setSeats] = useState(2);
   const [maxWait, setMaxWait] = useState(10);
   const [zone, setZone] = useState('');
   const [pick, setPick] = useState<Pick>(routing ? 'dest' : 'draw');
@@ -160,7 +160,7 @@ export default function Offer() {
         <label>Zona (para que te ubiquen)<input value={zone} onChange={(e) => setZone(e.target.value)} placeholder="Ej. Rumbo a la plaza del centro" maxLength={80} /></label>
         <div className="row">
           <label>Hora de salida<input type="time" value={time} onChange={(e) => setTime(e.target.value)} required /></label>
-          <label>Lugares<input type="number" min={1} max={8} value={seats} onChange={(e) => setSeats(+e.target.value)} /></label>
+          <label>Lugares para pasajeros<input type="number" min={1} max={8} value={seats} onChange={(e) => setSeats(+e.target.value)} /></label>
           <label>Espero hasta (min)<input type="number" min={0} max={120} value={maxWait} onChange={(e) => setMaxWait(+e.target.value)} /></label>
         </div>
         <fieldset className="row">
