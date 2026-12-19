@@ -6,7 +6,7 @@ Web app (PWA) para que compañeros de un mismo lugar de trabajo compartan ride a
 - Frontend: Vite + React + TypeScript, como PWA.
 - Mapa: Leaflet con mapas de OpenStreetMap.
 - Datos y registro: Supabase (Postgres + PostGIS + Auth con Google o enlace por correo). Sin contraseñas propias.
-- Rutas sugeridas: servicio gratis (p. ej. OpenRouteService u OSRM); el conductor ajusta la ruta arrastrando puntos.
+- Rutas generadas: interfaz `RoutingProvider` en `src/lib/routing.ts` (hoy OpenRouteService, llave en `VITE_ORS_API_KEY`), con caché LRU en localStorage. Sin llave, se dibujan a mano.
 - Alojamiento: Cloudflare Pages o Vercel, desplegado desde GitHub.
 
 ## Reglas que no se rompen
@@ -15,6 +15,23 @@ Web app (PWA) para que compañeros de un mismo lugar de trabajo compartan ride a
 - Cada fila lleva `workplace_id`; las reglas RLS separan un lugar de trabajo de otro.
 - La app no usa nombres ni logos de empresas.
 - No hay pagos ni cobros dentro de la app.
+
+## Comandos
+- `npm install`, luego `cp .env.example .env.local` y llenar Supabase.
+- `npm run dev`: servidor local (Vite).
+- `npm test`: pruebas de la app (Vitest + Testing Library).
+- `npm run typecheck` / `npm run build`: revisar tipos y compilar a `dist/`.
+- `npm run seed:test`: cuentas y datos ficticios en un Supabase de pruebas (`scripts/`, variables en `.env.seed`). El login con contraseña solo existe en `npm run dev`.
+- `npm run test:db`: migraciones + pruebas SQL en Postgres con PostGIS (`DATABASE_URL`).
+
+## Estructura
+- `supabase/migrations/`: esquema, reglas RLS y funciones (`match_routes` con `route_overlap`, `request_ride`, `respond_request`, `cancel_request`, `get_contact`, `leave_feedback`, `suspend_member`, `member_feedback*`, `my_*`). Toda escritura de solicitudes pasa por funciones.
+- `supabase/tests/`: `00_supabase_stub.sql` imita roles y `auth.uid()`; `10_*.sql` y `20_*.sql` son las pruebas.
+- `src/lib/`: cliente de Supabase, llamadas (`api.ts`), utilidades (`format.ts`), rutas sugeridas (`routing.ts`).
+- `src/pages/`: pantallas (Login, Lugares, Perfil, Ofrecer, Buscar, Solicitudes).
+- Coordenadas en la app siempre como `[lng, lat]`, igual que PostGIS.
+- El WhatsApp vive en `profile_contacts` (solo su dueño lo lee); a los demás les llega por `get_contact()`.
+- El repositorio es público: nada de llaves, nombres de empresas ni ubicaciones reales en código, pruebas o commits.
 
 ## Emparejamiento
 - Filtro: mismo lugar, mismo sentido (voy / salgo), mismo día; la hora del pasajero (± su margen de 15, 30 o 60 min) cae entre la hora del conductor y esa hora más su espera máxima.
