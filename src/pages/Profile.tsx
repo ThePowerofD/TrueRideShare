@@ -14,8 +14,10 @@ export default function Profile() {
   const [msg, setMsg] = useState('');
 
   useEffect(() => {
-    getProfile(uid).then((p) => { setName(p?.display_name ?? ''); setShift(p?.usual_shift ?? ''); });
-    getMyWhatsapp(uid).then(setWhatsapp);
+    getProfile(uid)
+      .then((p) => { setName(p?.display_name ?? ''); setShift(p?.usual_shift ?? ''); })
+      .catch((e: Error) => setMsg(e.message));
+    getMyWhatsapp(uid).then(setWhatsapp).catch((e: Error) => setMsg(e.message));
   }, [uid]);
 
   const save = async (e: FormEvent) => {

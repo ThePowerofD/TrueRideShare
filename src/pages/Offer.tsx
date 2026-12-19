@@ -36,7 +36,7 @@ export default function Offer() {
   const { busy: saving, run } = useBusy();
 
   const load = () => myRoutes(current!.id).then(setRoutes).catch((e) => setMsg(e.message));
-  useEffect(() => { load(); }, [current!.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { void load(); }, [current!.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const path = manual ? routeWithSite(site, drawn, direction) : generated;
 
@@ -99,7 +99,7 @@ export default function Offer() {
         clear();
         setMeeting([]);
         setMsg('Ruta guardada.');
-        load();
+        void load();
       } catch (err) {
         setMsg((err as Error).message);
       }

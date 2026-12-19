@@ -44,7 +44,7 @@ export function formatDistance(m: number): string {
 }
 
 export function formatDays(days: number[]): string {
-  const sorted = [...days].sort();
+  const sorted = [...days].sort((a, b) => a - b);
   if (sorted.join() === '1,2,3,4,5') return 'Lun a Vie';
   if (sorted.length === 7) return 'Todos los días';
   return sorted.map((d) => DAY_LABELS[d - 1]).join(', ');

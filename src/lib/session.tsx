@@ -36,7 +36,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     };
     setStaleSessionHandler(dropStale);
 
-    (async () => {
+    void (async () => {
       const { data } = await supabase.auth.getSession();
       if (data.session) {
         // La sesión guardada puede ser de una cuenta que ya se borró: se confirma con el servidor.

@@ -91,7 +91,7 @@ export default function Requests() {
   const [items, setItems] = useState<MyRequest[]>([]);
   const [error, setError] = useState('');
   const load = () => myRequests().then(setItems).catch((e) => setError(e.message));
-  useEffect(() => { load(); }, []);
+  useEffect(() => { void load(); }, []);
 
   const driver = items.filter((r) => r.my_role === 'driver');
   const rider = items.filter((r) => r.my_role === 'rider');

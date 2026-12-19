@@ -87,7 +87,7 @@ function MembersPanel({ wp }: { wp: Workplace }) {
   const [comments, setComments] = useState<{ rating: number; comment: string | null; created_at: string }[]>([]);
   const [error, setError] = useState('');
   const load = () => memberFeedbackSummary(wp.id).then(setRows).catch((e) => setError(e.message));
-  useEffect(() => { load(); }, [wp.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { void load(); }, [wp.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggle = async (userId: string) => {
     if (open === userId) return setOpen(null);
@@ -98,7 +98,7 @@ function MembersPanel({ wp }: { wp: Workplace }) {
     const text = m.suspended ? `¿Reactivar a ${m.display_name}?` : `¿Suspender a ${m.display_name}? Sus rutas dejan de verse y no podrá buscar ni pedir.`;
     if (!confirm(text)) return;
     await suspendMember(wp.id, m.user_id, !m.suspended).catch((e) => setError(e.message));
-    load();
+    void load();
   };
 
   return (
@@ -186,11 +186,11 @@ export function DeleteWorkplace({ wp, onDeleted }: { wp: Workplace; onDeleted: (
 function AdminPanel({ wp, onChange }: { wp: Workplace; onChange: () => void }) {
   const [pending, setPending] = useState<{ user_id: string; display_name: string }[]>([]);
   const load = () => pendingMembers(wp.id).then(setPending).catch(console.error);
-  useEffect(() => { load(); }, [wp.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { void load(); }, [wp.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const review = async (userId: string, approve: boolean) => {
     await reviewMember(wp.id, userId, approve);
-    load();
+    void load();
   };
   const regen = async () => {
     if (confirm('El código actual dejará de servir. ¿Generar uno nuevo?')) {

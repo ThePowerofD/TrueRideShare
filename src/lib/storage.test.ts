@@ -1,16 +1,8 @@
 import { LruStore } from './storage';
 import { closestOnLine, haversine, lineLength, sliceLineTo } from './geo';
 import type { LngLat } from './types';
+import { MemoryStorage } from '../test/memoryStorage';
 
-class MemoryStorage implements Storage {
-  private m = new Map<string, string>();
-  get length() { return this.m.size; }
-  clear() { this.m.clear(); }
-  getItem(k: string) { return this.m.get(k) ?? null; }
-  key(i: number) { return [...this.m.keys()][i] ?? null; }
-  removeItem(k: string) { this.m.delete(k); }
-  setItem(k: string, v: string) { this.m.set(k, v); }
-}
 
 describe('LruStore', () => {
   it('guarda a lo más max y saca el menos usado', () => {
