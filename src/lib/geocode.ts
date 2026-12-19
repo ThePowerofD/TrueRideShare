@@ -18,6 +18,9 @@ export interface Geocoder {
 type Fetch = typeof fetch;
 const realFetch: Fetch = (...a) => fetch(...a);
 
+/** Pelias de HeiGIT (antes api.openrouteservice.org/geocode, que ya responde 410). Misma llave. */
+export const ORS_GEOCODE_URL = 'https://api.heigit.org/pelias/v1';
+
 /** OpenRouteService (Pelias), con la misma llave de rutas. Permite autocompletar. */
 export class OrsGeocoder implements Geocoder {
   readonly autocomplete = true;
@@ -25,7 +28,7 @@ export class OrsGeocoder implements Geocoder {
   constructor(private apiKey: string, private fetchFn: Fetch = realFetch) {}
 
   async search(text: string, near: LngLat | null, signal?: AbortSignal): Promise<Place[]> {
-    const url = new URL('https://api.openrouteservice.org/geocode/autocomplete');
+    const url = new URL(`${ORS_GEOCODE_URL}/autocomplete`);
     url.searchParams.set('text', text);
     url.searchParams.set('size', '5');
     if (near) {

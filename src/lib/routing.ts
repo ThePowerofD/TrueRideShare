@@ -23,12 +23,15 @@ export function cacheKey(points: LngLat[], mode: TravelMode): string {
   return `${mode}:${points.map(([a, b]) => `${round(a)},${round(b)}`).join(';')}`;
 }
 
+/** openrouteservice de HeiGIT. El servidor viejo (api.openrouteservice.org) ya responde 410; las llaves siguen sirviendo. */
+export const ORS_DIRECTIONS_URL = 'https://api.heigit.org/openrouteservice/v2/directions';
+
 export class OpenRouteService implements RoutingProvider {
   constructor(private apiKey: string, private fetchFn: typeof fetch = (...a) => fetch(...a)) {}
 
   async route(points: LngLat[], mode: TravelMode): Promise<LngLat[]> {
     const profile = mode === 'walk' ? 'foot-walking' : 'driving-car';
-    const res = await this.fetchFn(`https://api.openrouteservice.org/v2/directions/${profile}/geojson`, {
+    const res = await this.fetchFn(`${ORS_DIRECTIONS_URL}/${profile}/geojson`, {
       method: 'POST',
       headers: { Authorization: this.apiKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({ coordinates: points }),

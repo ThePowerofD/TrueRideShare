@@ -22,7 +22,7 @@ describe('OrsGeocoder', () => {
     const r = await g.search('plaza centro', [-99.13, 19.43]);
     expect(r).toEqual([{ label: 'Plaza Centro, Ciudad', at: [-99.1, 19.4] }]);
     const [url, init] = fetchFn.mock.calls[0];
-    expect(String(url)).toContain('/geocode/autocomplete');
+    expect(String(url).startsWith('https://api.heigit.org/pelias/v1/autocomplete?')).toBe(true);
     expect(String(url)).toContain('focus.point.lon=-99.1300');
     expect(String(url)).not.toContain('LLAVE123');
     expect(init.headers.Authorization).toBe('LLAVE123');

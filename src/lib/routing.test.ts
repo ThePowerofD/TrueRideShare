@@ -34,7 +34,7 @@ describe('OpenRouteService', () => {
     const line = await new OpenRouteService('LLAVE123', fetchFn).route([[1, 1], [2, 2]], 'walk');
     expect(line).toEqual([[1, 1], [2, 2]]);
     const [url, init] = fetchFn.mock.calls[0];
-    expect(url).toContain('/foot-walking/geojson');
+    expect(url).toBe('https://api.heigit.org/openrouteservice/v2/directions/foot-walking/geojson');
     expect(String(url)).not.toContain('LLAVE123');
     expect(init.headers.Authorization).toBe('LLAVE123');
     expect(JSON.parse(init.body).coordinates).toEqual([[1, 1], [2, 2]]);
