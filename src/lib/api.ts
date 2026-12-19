@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { toAppError, type ApiErrorLike } from './errors';
 import { lineToEwkt } from './format';
 import type {
   AccessMode, Direction, LngLat, MeetingPoint, MemberFeedback, MemberStatus, MyRequest, MyRoute, Profile, RouteMatch, Workplace,
@@ -6,12 +7,12 @@ import type {
 
 async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
-  if (error) throw new Error(error.message);
+  if (error) throw toAppError(error);
   return data as T;
 }
 
-function check<T>(res: { data: T; error: { message: string } | null }): T {
-  if (res.error) throw new Error(res.error.message);
+function check<T>(res: { data: T; error: ApiErrorLike | null }): T {
+  if (res.error) throw toAppError(res.error);
   return res.data;
 }
 

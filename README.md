@@ -24,7 +24,7 @@ npm run dev
 ## Conectar Supabase (una vez)
 
 1. Crea un proyecto en [supabase.com](https://supabase.com) (plan gratis).
-2. En **SQL Editor**, corre en orden los archivos de `supabase/migrations/` (son 4)
+2. En **SQL Editor**, corre en orden los archivos de `supabase/migrations/` (son 5)
    (o con la CLI: `supabase link` y `supabase db push`).
 3. En **Authentication > Providers**: deja activo **Email** y, si quieres, activa **Google**
    (pide un Client ID y Secret de Google Cloud).
@@ -61,7 +61,7 @@ Para probar sin correos reales, `npm run seed:test` crea 7 cuentas ficticias (`@
 | pendiente@example.com | Esperando aprobación |
 | suspendido@example.com | Suspendido: no ve rutas ni puede buscar |
 
-- `npm run seed:test -- --reset` las borra (con todo lo que crearon) y las crea de nuevo; `-- --delete` solo las borra.
+- `npm run seed:test -- --reset` las borra (con todo lo que crearon) y las crea de nuevo; `-- --delete` solo las borra. Si tenías la app abierta con una de esas cuentas, la app cierra esa sesión y te pide volver a entrar.
 - El lugar queda en un punto genérico; si quieres probar cerca de tu zona, pon `SEED_SITE_LNG` y `SEED_SITE_LAT` en `.env.seed`.
 - Los WhatsApp de prueba son números inválidos (`0000000000`…), así que el botón no le escribe a nadie.
 - Si usas el mismo proyecto que la gente real, corre `-- --delete` antes de invitarla: las cuentas con contraseña conocida no deben quedarse ahí.

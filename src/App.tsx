@@ -10,9 +10,9 @@ import Setup from './pages/Setup';
 import Workplaces from './pages/Workplaces';
 
 function Shell() {
-  const { session, loading, current } = useSession();
+  const { session, loading, current, notice } = useSession();
   if (loading) return <main className="page"><p>Cargando…</p></main>;
-  if (!session) return <Login />;
+  if (!session) return <Login notice={notice} />;
 
   return (
     <>

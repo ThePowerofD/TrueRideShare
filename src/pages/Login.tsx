@@ -25,7 +25,7 @@ function DevPasswordLogin() {
   );
 }
 
-export default function Login() {
+export default function Login({ notice = '' }: { notice?: string }) {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
@@ -46,6 +46,7 @@ export default function Login() {
   return (
     <main className="page narrow">
       <h1>True Ride Share</h1>
+      {notice && <p className="notice" role="alert">{notice}</p>}
       <p>Comparte ride con tus compañeros de trabajo. Sin contraseñas: entra con Google o con un enlace a tu correo.</p>
       <button className="primary" onClick={google}>Entrar con Google</button>
       <hr />
