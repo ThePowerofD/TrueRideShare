@@ -8,6 +8,7 @@ import { routing, type TravelMode } from '../lib/routing';
 import { useSession } from '../lib/session';
 import { savedPlaces } from '../lib/storage';
 import type { Direction, LngLat, RouteMatch } from '../lib/types';
+import { useBusy } from '../lib/useBusy';
 
 export default function Search() {
   const { current } = useSession();
@@ -28,6 +29,7 @@ export default function Search() {
   const [note, setNote] = useState('');
   const [dates, setDates] = useState<string[]>([]);
   const [msg, setMsg] = useState('');
+  const { busy: asking, run } = useBusy();
 
   const fromWork = direction === 'from_work';
   const dropWord = fromWork ? 'Te bajas en' : 'Te recoge en';
@@ -76,17 +78,19 @@ export default function Search() {
 
   const ask = async () => {
     if (!picked || !point) return;
-    try {
-      await requestRide({
-        routeId: picked.route_id, dates, destination: point, zoneLabel: '',
-        dropoff, meetingLabel: meetingLabel || null, message: note,
-      });
-      setMsg(`Listo, pediste lugar con ${picked.driver_name} para ${dates.length} fecha(s). Te avisamos en Solicitudes.`);
-      setPicked(null);
-      setNote('');
-    } catch (err) {
-      setMsg((err as Error).message);
-    }
+    await run(async () => {
+      try {
+        await requestRide({
+          routeId: picked.route_id, dates, destination: point, zoneLabel: '',
+          dropoff, meetingLabel: meetingLabel || null, message: note,
+        });
+        setMsg(`Listo, pediste lugar con ${picked.driver_name} para ${dates.length} fecha(s). Te avisamos en Solicitudes.`);
+        setPicked(null);
+        setNote('');
+      } catch (err) {
+        setMsg((err as Error).message);
+      }
+    });
   };
 
   const candidates = sameWeekdayDates(date, 4);
@@ -201,7 +205,7 @@ export default function Search() {
               placeholder="Ej. Me bajo en la parada de la avenida, llevo mochila" />
           </label>
           <div className="row">
-            <button className="primary" disabled={dates.length === 0} onClick={ask}>Pedir</button>
+            <button className="primary" disabled={asking || dates.length === 0} onClick={ask}>{asking ? 'Enviando…' : 'Pedir'}</button>
             <button onClick={() => setPicked(null)}>Volver</button>
           </div>
         </div>

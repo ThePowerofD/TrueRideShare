@@ -6,6 +6,7 @@ import { lineLength } from '../lib/geo';
 import { routing } from '../lib/routing';
 import { useSession } from '../lib/session';
 import type { Direction, LngLat, MeetingPoint, MyRoute } from '../lib/types';
+import { useBusy } from '../lib/useBusy';
 
 const MAX_ROUTES = 5;
 const MAX_MEETING = 5;
@@ -32,6 +33,7 @@ export default function Offer() {
   const [routes, setRoutes] = useState<MyRoute[]>([]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const { busy: saving, run } = useBusy();
 
   const load = () => myRoutes(current!.id).then(setRoutes).catch((e) => setMsg(e.message));
   useEffect(() => { load(); }, [current!.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -88,18 +90,20 @@ export default function Offer() {
     e.preventDefault();
     if (path.length < 2) return setMsg(manual ? 'Dibuja tu ruta tocando el mapa.' : 'Marca tu destino para generar la ruta.');
     if (days.length === 0) return setMsg('Elige al menos un día.');
-    try {
-      await createRoute({
-        workplaceId: current!.id, direction, departTime: time, days, seats,
-        maxWaitMin: maxWait, zoneLabel: zone, meetingPoints: meeting, path,
-      });
-      clear();
-      setMeeting([]);
-      setMsg('Ruta guardada.');
-      load();
-    } catch (err) {
-      setMsg((err as Error).message);
-    }
+    await run(async () => {
+      try {
+        await createRoute({
+          workplaceId: current!.id, direction, departTime: time, days, seats,
+          maxWaitMin: maxWait, zoneLabel: zone, meetingPoints: meeting, path,
+        });
+        clear();
+        setMeeting([]);
+        setMsg('Ruta guardada.');
+        load();
+      } catch (err) {
+        setMsg((err as Error).message);
+      }
+    });
   };
 
   const markers: MapMarker[] = [
@@ -169,7 +173,7 @@ export default function Offer() {
             <label key={l} className="inline"><input type="checkbox" checked={days.includes(i + 1)} onChange={() => toggleDay(i + 1)} /> {l}</label>
           ))}
         </fieldset>
-        <button className="primary" type="submit" disabled={routes.length >= MAX_ROUTES}>Guardar ruta</button>
+        <button className="primary" type="submit" disabled={saving || routes.length >= MAX_ROUTES}>{saving ? 'Guardando…' : 'Guardar ruta'}</button>
         {routes.length >= MAX_ROUTES && <p className="hint">Ya tienes {MAX_ROUTES} rutas guardadas. Borra una para agregar otra.</p>}
         {msg && <p>{msg}</p>}
       </form>

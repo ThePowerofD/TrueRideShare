@@ -24,7 +24,7 @@ npm run dev
 ## Conectar Supabase (una vez)
 
 1. Crea un proyecto en [supabase.com](https://supabase.com) (plan gratis).
-2. En **SQL Editor**, corre en orden los archivos de `supabase/migrations/` (son 5)
+2. En **SQL Editor**, corre en orden los archivos de `supabase/migrations/` (son 6)
    (o con la CLI: `supabase link` y `supabase db push`).
 3. En **Authentication > Providers**: deja activo **Email** y, si quieres, activa **Google**
    (pide un Client ID y Secret de Google Cloud).

@@ -145,11 +145,11 @@ select tests.login('ana'); set role authenticated;
 do $$ begin
   for i in 1..4 loop
     insert into public.routes (workplace_id, direction, depart_time, days, seats, path)
-    values (tests.get('wp')::uuid, 'to_work', '07:00', '{1}', 1, 'SRID=4326;LINESTRING(-99.10 19.40, -99.1330 19.4320)');
+    values (tests.get('wp')::uuid, 'to_work', make_time(7, i, 0), '{1}', 1, 'SRID=4326;LINESTRING(-99.10 19.40, -99.1330 19.4320)');
   end loop;
   begin
     insert into public.routes (workplace_id, direction, depart_time, days, seats, path)
-    values (tests.get('wp')::uuid, 'to_work', '07:00', '{1}', 1, 'SRID=4326;LINESTRING(-99.10 19.40, -99.1330 19.4320)');
+    values (tests.get('wp')::uuid, 'to_work', '07:30', '{1}', 1, 'SRID=4326;LINESTRING(-99.10 19.40, -99.1330 19.4320)');
     assert false, 'no se guardan más de 5 rutas por persona';
   exception when program_limit_exceeded then null;
   end;

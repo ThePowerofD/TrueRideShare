@@ -5,14 +5,17 @@ import {
 } from '../lib/api';
 import { useSession } from '../lib/session';
 import type { AccessMode, LngLat, MemberFeedback, Workplace } from '../lib/types';
+import { useBusy } from '../lib/useBusy';
 
 const DEFAULT_CENTER: LngLat = [-99.1332, 19.4326];
 
 function JoinForm({ onDone }: { onDone: () => void }) {
   const [code, setCode] = useState('');
   const [msg, setMsg] = useState('');
-  const submit = async (e: FormEvent) => {
+  const { busy, run } = useBusy();
+  const submit = (e: FormEvent) => {
     e.preventDefault();
+    void run(async () => {
     try {
       const status = await joinWorkplace(code);
       setMsg(status === 'approved' ? 'Ya estás dentro.' : 'Listo. Falta que el administrador te apruebe.');
@@ -21,6 +24,7 @@ function JoinForm({ onDone }: { onDone: () => void }) {
     } catch (err) {
       setMsg((err as Error).message);
     }
+    });
   };
   return (
     <form onSubmit={submit} className="card">
@@ -28,7 +32,7 @@ function JoinForm({ onDone }: { onDone: () => void }) {
       <label>Código del lugar
         <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={6} required />
       </label>
-      <button type="submit">Unirme</button>
+      <button type="submit" disabled={busy}>{busy ? 'Uniendo…' : 'Unirme'}</button>
       {msg && <p>{msg}</p>}
     </form>
   );
@@ -40,15 +44,18 @@ function CreateForm({ onDone }: { onDone: () => void }) {
   const [mode, setMode] = useState<AccessMode>('code_approval');
   const [domain, setDomain] = useState('');
   const [error, setError] = useState('');
-  const submit = async (e: FormEvent) => {
+  const { busy, run } = useBusy();
+  const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!point) return setError('Marca en el mapa dónde está el lugar (aproximado).');
-    try {
-      await createWorkplace(name, point, mode, mode === 'email_domain' ? domain : null);
-      onDone();
-    } catch (err) {
-      setError((err as Error).message);
-    }
+    void run(async () => {
+      try {
+        await createWorkplace(name, point, mode, mode === 'email_domain' ? domain : null);
+        onDone();
+      } catch (err) {
+        setError((err as Error).message);
+      }
+    });
   };
   return (
     <form onSubmit={submit} className="card">
@@ -67,7 +74,7 @@ function CreateForm({ onDone }: { onDone: () => void }) {
       {mode === 'email_domain' && (
         <label>Dominio permitido<input value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="ejemplo.com" required /></label>
       )}
-      <button className="primary" type="submit">Crear</button>
+      <button className="primary" type="submit" disabled={busy}>{busy ? 'Creando…' : 'Crear'}</button>
       {error && <p className="error">{error}</p>}
     </form>
   );

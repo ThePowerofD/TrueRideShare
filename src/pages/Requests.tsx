@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { cancelRequest, getContact, leaveFeedback, myRequests, reportUser, respondRequest } from '../lib/api';
 import { directionLabel, statusLabel, todayLocal, waitWindow, whatsappLink } from '../lib/format';
 import type { MyRequest } from '../lib/types';
+import { useBusy } from '../lib/useBusy';
 
 const osmLink = (lat: number, lng: number) =>
   `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
@@ -10,7 +11,8 @@ function FeedbackForm({ r, done }: { r: MyRequest; done: () => void }) {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [error, setError] = useState('');
-  const send = () => leaveFeedback(r.id, rating, comment).then(done).catch((e) => setError(e.message));
+  const { busy, run } = useBusy();
+  const send = () => run(() => leaveFeedback(r.id, rating, comment).then(done).catch((e) => setError(e.message)));
   return (
     <div className="feedback">
       <span>¿Cómo te fue? Solo lo ve el administrador.</span>
@@ -18,7 +20,7 @@ function FeedbackForm({ r, done }: { r: MyRequest; done: () => void }) {
         {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{'★'.repeat(n)}</option>)}
       </select>
       <input value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} placeholder="Comentario (opcional)" />
-      <button onClick={send}>Enviar</button>
+      <button onClick={send} disabled={busy}>{busy ? 'Enviando…' : 'Enviar'}</button>
       {error && <span className="error"> {error}</span>}
     </div>
   );
@@ -27,7 +29,8 @@ function FeedbackForm({ r, done }: { r: MyRequest; done: () => void }) {
 function RequestItem({ r, reload }: { r: MyRequest; reload: () => void }) {
   const [noPhone, setNoPhone] = useState(false);
   const [error, setError] = useState('');
-  const act = (fn: () => Promise<unknown>) => fn().then(reload).catch((e) => setError(e.message));
+  const { busy, run } = useBusy();
+  const act = (fn: () => Promise<unknown>) => run(() => fn().then(reload).catch((e) => setError(e.message)));
 
   // El número no se muestra: solo se abre la conversación de WhatsApp, y solo con el viaje aceptado.
   const openWhatsapp = async () => {
@@ -73,11 +76,11 @@ function RequestItem({ r, reload }: { r: MyRequest; reload: () => void }) {
       </span>
       <span>
         {r.my_role === 'driver' && r.status === 'pending' && <>
-          <button className="primary" onClick={() => act(() => respondRequest(r.id, true))}>Aceptar</button>
-          <button onClick={() => act(() => respondRequest(r.id, false))}>Rechazar</button>
+          <button className="primary" disabled={busy} onClick={() => act(() => respondRequest(r.id, true))}>Aceptar</button>
+          <button disabled={busy} onClick={() => act(() => respondRequest(r.id, false))}>Rechazar</button>
         </>}
         {r.status === 'accepted' && <button onClick={openWhatsapp}>Abrir WhatsApp</button>}
-        {open && <button onClick={() => confirm('¿Cancelar este ride?') && act(() => cancelRequest(r.id))}>Cancelar</button>}
+        {open && <button disabled={busy} onClick={() => confirm('¿Cancelar este ride?') && act(() => cancelRequest(r.id))}>Cancelar</button>}
         <button className="link" onClick={report}>Reportar</button>
       </span>
     </li>
