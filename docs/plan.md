@@ -87,6 +87,7 @@ Todo corre en servicios con plan gratis, así que no hace falta dejar tu computa
 | Mapa | Leaflet con mapas de OpenStreetMap | Gratis |
 | Base de datos y registro | Supabase (Postgres + PostGIS + Auth con Google o enlace por correo) | Plan gratis |
 | Generar rutas | OpenRouteService con llave gratis (detrás de una interfaz, se puede cambiar), o dibujarla a mano | Plan gratis |
+| Buscar direcciones | OpenRouteService (autocompletar, misma llave); sin llave, Nominatim de OpenStreetMap al presionar Buscar (máx. 1 por segundo) | Gratis |
 | Alojamiento | Cloudflare Pages o Vercel, desplegado desde GitHub | Gratis |
 | Código | Repositorio en GitHub | Gratis |
 | Dominio propio | Opcional, después | Unos cientos de pesos al año |

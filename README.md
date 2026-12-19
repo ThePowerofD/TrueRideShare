@@ -11,6 +11,7 @@ El plan está en [`docs/plan.md`](docs/plan.md).
 - Buscar ride: la app genera tu ruta, la compara con la de cada conductor y propone dónde bajarte; puedes moverlo (ej. a una parada).
 - Pedir lugar para una o varias fechas, con punto de encuentro y mensaje corto; el conductor acepta o rechaza; cualquiera cancela.
 - Al aceptar, botón "Abrir WhatsApp" (sin chat dentro de la app). Calificación privada después del viaje; el administrador la ve y puede suspender.
+- Buscar por dirección o lugar en cada mapa donde marcas un punto; el mapa se mueve ahí y puedes ajustar el punto.
 - Reportar, bloquear y borrar cuenta. Sin llave de rutas, todo se dibuja a mano.
 
 ## Correr en tu computadora
