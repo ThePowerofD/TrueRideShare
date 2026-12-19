@@ -43,3 +43,4 @@ button:disabled { opacity: .5; }
 hr { border: none; border-top: 1px solid var(--line); margin: 1.25rem 0; }
 .feedback { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .4rem; }
 .notice { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: .6rem .8rem; }
+.danger-zone { border-color: #dc2626; }

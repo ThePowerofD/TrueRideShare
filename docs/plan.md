@@ -17,7 +17,7 @@ True Ride Share es una web app para que compañeros de un mismo lugar de trabajo
 
 El MVP ya soporta varios lugares de trabajo, pero se prueba solo en tu sitio; son ocho funciones.
 
-1. **Crear lugar de trabajo:** nombre, ubicación aproximada y cómo se entra; la app genera el código y quien lo crea queda como administrador.
+1. **Crear lugar de trabajo:** nombre, ubicación aproximada y cómo se entra; la app genera el código y quien lo crea queda como administrador. El administrador puede borrarlo escribiendo su nombre para confirmar (se van sus miembros, rutas y solicitudes; las cuentas no).
 2. **Registro:** entrar con Google o con un enlace al correo, y unirse a un lugar con su código (y aprobación del administrador) o con un correo del dominio que el lugar permita.
 3. **Perfil:** nombre, foto opcional, turno habitual, WhatsApp (oculto hasta aceptar un ride).
 4. **Ofrecer ruta:** marca su destino (una zona) y la ruta se genera sola; la puede cambiar con puntos de "paso por" o dibujarla a mano. Pone sentido (voy / salgo), hora de salida, días, lugares, lugares para pasajeros (2 por defecto, de 1 a 8; cada pasajero aceptado ocupa uno por fecha), tiempo máximo de espera y de 1 a 5 puntos de encuentro con nombre (ej. "Puerta del edificio", "Salida norte"). Máximo 5 rutas guardadas por persona.

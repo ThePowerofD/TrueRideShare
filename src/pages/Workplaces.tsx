@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import MapView from '../components/MapView';
 import {
-  createWorkplace, joinWorkplace, memberFeedback, memberFeedbackSummary, pendingMembers, regenerateCode, reviewMember, suspendMember,
+  createWorkplace, deleteWorkplace, joinWorkplace, workplaceDeletePreview, memberFeedback, memberFeedbackSummary, pendingMembers, regenerateCode, reviewMember, suspendMember,
 } from '../lib/api';
 import { useSession } from '../lib/session';
 import type { AccessMode, LngLat, MemberFeedback, Workplace } from '../lib/types';
@@ -135,6 +135,54 @@ function MembersPanel({ wp }: { wp: Workplace }) {
   );
 }
 
+/** Borrar el lugar: hay que escribir su nombre; se muestra antes lo que se pierde. */
+export function DeleteWorkplace({ wp, onDeleted }: { wp: Workplace; onDeleted: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [preview, setPreview] = useState<{ members: number; routes: number; open_requests: number } | null>(null);
+  const [error, setError] = useState('');
+  const { busy, run } = useBusy();
+  const matches = typed.trim().toLowerCase() === wp.name.trim().toLowerCase();
+
+  const start = async () => {
+    setError('');
+    setTyped('');
+    setOpen(true);
+    try {
+      setPreview(await workplaceDeletePreview(wp.id));
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  const remove = () => run(async () => {
+    try {
+      await deleteWorkplace(wp.id, typed);
+      setOpen(false);
+      onDeleted();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  });
+
+  if (!open) return <button className="danger" onClick={start}>Borrar este lugar…</button>;
+  return (
+    <div className="card danger-zone">
+      <h4>Borrar "{wp.name}"</h4>
+      <p>Esto no se puede deshacer. Se borra el lugar y, con él,
+        {preview ? <> sus {preview.members} miembro(s), {preview.routes} ruta(s) y {preview.open_requests} ride(s) por venir</> : ' sus miembros, rutas y solicitudes'}.
+        Las cuentas de las personas no se borran.</p>
+      <label>Escribe <strong>{wp.name}</strong> para confirmar
+        <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+      </label>
+      <div className="row">
+        <button className="danger" disabled={!matches || busy} onClick={remove}>{busy ? 'Borrando…' : 'Borrar para siempre'}</button>
+        <button onClick={() => setOpen(false)} disabled={busy}>Cancelar</button>
+      </div>
+      {error && <p className="error">{error}</p>}
+    </div>
+  );
+}
+
 function AdminPanel({ wp, onChange }: { wp: Workplace; onChange: () => void }) {
   const [pending, setPending] = useState<{ user_id: string; display_name: string }[]>([]);
   const load = () => pendingMembers(wp.id).then(setPending).catch(console.error);
@@ -169,6 +217,8 @@ function AdminPanel({ wp, onChange }: { wp: Workplace; onChange: () => void }) {
         </ul>
       )}
       <MembersPanel wp={wp} />
+      <h4>Zona de peligro</h4>
+      <DeleteWorkplace wp={wp} onDeleted={onChange} />
     </div>
   );
 }

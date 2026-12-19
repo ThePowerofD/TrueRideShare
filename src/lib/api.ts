@@ -33,6 +33,10 @@ export const memberFeedbackSummary = (workplaceId: string) =>
   rpc<MemberFeedback[]>('member_feedback_summary', { p_workplace: workplaceId });
 export const memberFeedback = (workplaceId: string, userId: string) =>
   rpc<{ rating: number; comment: string | null; created_at: string }[]>('member_feedback', { p_workplace: workplaceId, p_user: userId });
+export const workplaceDeletePreview = async (workplaceId: string) =>
+  (await rpc<{ members: number; routes: number; open_requests: number }[]>('workplace_delete_preview', { p_workplace: workplaceId }))[0];
+export const deleteWorkplace = (workplaceId: string, confirmName: string) =>
+  rpc<void>('delete_workplace', { p_workplace: workplaceId, p_confirm_name: confirmName });
 export const regenerateCode = (workplaceId: string) => rpc<string>('regenerate_join_code', { p_workplace: workplaceId });
 
 // Perfil
